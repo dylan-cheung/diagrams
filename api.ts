@@ -8,13 +8,6 @@ import {
   AdvanceInput,
   ApplyInput,
   ApplyResult,
-  Change,
-  ChangeDiff,
-  ChangeInput,
-  ChangePatch,
-  Feedback,
-  FeedbackInput,
-  FeedbackPatch,
   DraftState,
   Edge,
   EdgeInput,
@@ -77,7 +70,6 @@ const DiffQuery = z.object({
 const FlowParams = z.object({ id: pathParam("id"), flowId: pathParam("flowId") });
 const RunParams = z.object({ id: pathParam("id"), runId: pathParam("runId") });
 const RunsQuery = z.object({ flowId: z.string().optional().openapi({ param: { name: "flowId", in: "query" }, description: "Only the runs of this flow." }) });
-const FeedbackParams = z.object({ id: pathParam("id"), noteId: pathParam("noteId") });
 const GroupParams = z.object({ id: pathParam("id"), groupId: pathParam("groupId") });
 const GraphEdgeParams = z.object({ id: pathParam("id"), edgeId: pathParam("edgeId") });
 
@@ -90,7 +82,7 @@ const body = <T extends z.ZodType>(schema: T) => ({ body: { content: { "applicat
 
 const errors = {
   400: json(ErrorBody, "The request is not valid."),
-  404: json(ErrorBody, "A graph, node, edge, group, flow, run, proposal, change, note or library in the path does not exist."),
+  404: json(ErrorBody, "A graph, node, edge, group, flow, run, proposal or library in the path does not exist."),
   409: json(ErrorBody, "The graph name or a type id is already used, the proposal is not open, the run cannot change, or the library is built in."),
 };
 
@@ -109,7 +101,7 @@ const VocabularyQuery = z.object({
   graphId: z.string().optional().openapi({ param: { name: "graphId", in: "query" }, description: "Only the types of the libraries this graph uses." }),
 });
 
-const tag = { vocabulary: ["Vocabulary"], libraries: ["Libraries"], nodes: ["Nodes"], edges: ["Edges"], graphs: ["Graphs"], membership: ["Graph membership"], versions: ["Graph versions"], flows: ["Flows"], groups: ["Groups"], runs: ["Runs"], proposals: ["Proposals"], changes: ["Changes"] };
+const tag = { vocabulary: ["Vocabulary"], libraries: ["Libraries"], nodes: ["Nodes"], edges: ["Edges"], graphs: ["Graphs"], membership: ["Graph membership"], versions: ["Graph versions"], flows: ["Flows"], groups: ["Groups"], runs: ["Runs"], proposals: ["Proposals"] };
 
 export const createApi = (store: GraphStore) => {
   const app = new OpenAPIHono({
@@ -790,123 +782,15 @@ export const createApi = (store: GraphStore) => {
         const { id, proposalId } = c.req.valid("param");
         return c.json(store.discardProposal(id, proposalId), 200);
       },
-    )
-    .openapi(
-      route({
-        method: "get",
-        path: "/api/changes",
-        tags: tag.changes,
-        summary: "List the changes",
-        description:
-          "A change has four views: the idea (notes and bullet points), the concepts (a graph), the pseudocode (blocks by layer) and the code (the diff of a git branch). Trace links connect each item to the items in the next view down that carry it out.",
-        responses: { 200: json(z.array(Change), "Every change, the most recently changed first.") },
-      }),
-      (c) => c.json(store.listChanges(), 200),
-    )
-    .openapi(
-      route({
-        method: "post",
-        path: "/api/changes",
-        tags: tag.changes,
-        summary: "Add a change",
-        description:
-          "Give the idea items and the blocks your own ids to link them in the same request. A link goes from an item to an item in the next view down: idea to node, node to pseudo, or pseudo to hunk. Items are kind:id, for example idea:intro or node:<node id>. The id of a hunk comes from GET /api/changes/{id}/diff.",
-        request: { ...body(ChangeInput) },
-        responses: { 200: json(Change, "The new change.") },
-      }),
-      (c) => c.json(store.createChange(c.req.valid("json")), 200),
-    )
-    .openapi(
-      route({ method: "get", path: "/api/changes/{id}", tags: tag.changes, summary: "Get a change", request: { params: IdParams }, responses: { 200: json(Change, "The change.") } }),
-      (c) => c.json(store.getChange(c.req.valid("param").id), 200),
-    )
-    .openapi(
-      route({
-        method: "patch",
-        path: "/api/changes/{id}",
-        tags: tag.changes,
-        summary: "Change a change",
-        description:
-          "Omitted fields keep their value. ideas, blocks and links each replace the whole list. When an idea item or a block is removed, its links are removed too. Set graphId to null to remove the graph of the concept view.",
-        request: { params: IdParams, ...body(ChangePatch) },
-        responses: { 200: json(Change, "The changed change.") },
-      }),
-      (c) => c.json(store.updateChange(c.req.valid("param").id, c.req.valid("json")), 200),
-    )
-    .openapi(
-      route({ method: "delete", path: "/api/changes/{id}", tags: tag.changes, summary: "Delete a change", description: "Its graph stays.", request: { params: IdParams }, responses: noContent }),
-      (c) => {
-        store.deleteChange(c.req.valid("param").id);
-        return c.body(null, 204);
-      },
-    )
-    .openapi(
-      route({
-        method: "get",
-        path: "/api/changes/{id}/diff",
-        tags: tag.changes,
-        summary: "Get the code view of a change",
-        description:
-          "Runs git diff base...branch in the repository of the change: the changes on the branch since it left the base branch. Each hunk has an id that links can use. The repository does not change.",
-        request: { params: IdParams },
-        responses: { 200: json(ChangeDiff, "The files and hunks of the diff.") },
-      }),
-      (c) => c.json(store.diffChange(c.req.valid("param").id), 200),
-    )
-    .openapi(
-      route({
-        method: "get",
-        path: "/api/changes/{id}/feedback",
-        tags: tag.changes,
-        summary: "List the feedback on a change",
-        description: "Notes of feedback that a reviewer collects while looking at a change. Each note is about the whole change or about one item (ref).",
-        request: { params: IdParams },
-        responses: { 200: json(z.array(Feedback), "Every note, oldest first.") },
-      }),
-      (c) => c.json(store.listFeedback(c.req.valid("param").id), 200),
-    )
-    .openapi(
-      route({
-        method: "post",
-        path: "/api/changes/{id}/feedback",
-        tags: tag.changes,
-        summary: "Add a note of feedback",
-        request: { params: IdParams, ...body(FeedbackInput) },
-        responses: { 200: json(Feedback, "The new note.") },
-      }),
-      (c) => c.json(store.addFeedback(c.req.valid("param").id, c.req.valid("json")), 200),
-    )
-    .openapi(
-      route({
-        method: "patch",
-        path: "/api/changes/{id}/feedback/{noteId}",
-        tags: tag.changes,
-        summary: "Change a note of feedback",
-        description: "Omitted fields keep their value. Set done to mark the feedback as handled. Set ref to null to make the note about the whole change.",
-        request: { params: FeedbackParams, ...body(FeedbackPatch) },
-        responses: { 200: json(Feedback, "The changed note.") },
-      }),
-      (c) => {
-        const { id, noteId } = c.req.valid("param");
-        return c.json(store.updateFeedback(id, noteId, c.req.valid("json")), 200);
-      },
-    )
-    .openapi(
-      route({ method: "delete", path: "/api/changes/{id}/feedback/{noteId}", tags: tag.changes, summary: "Delete a note of feedback", request: { params: FeedbackParams }, responses: noContent }),
-      (c) => {
-        const { id, noteId } = c.req.valid("param");
-        store.deleteFeedback(id, noteId);
-        return c.body(null, 204);
-      },
     );
 
   const doc = {
     openapi: "3.1.0",
     info: {
       title: "Diagram API",
-      version: "4.5.0",
+      version: "5.0.0",
       description:
-        "The API of Diagram, an app that keeps and edits graphs. It uses the labeled property graph model. Nodes and edges are shared entities. A graph is a named subgraph that holds nodes, their positions, and edges. Each node and edge can have a type and a status from the design vocabulary, a description (what it is) and an intent (why it exists). A graph uses libraries, and each library gives node and relationship types; a node of a second-tier type is within a node of a first-tier type. A group is a named box that holds a set of the nodes of one graph. A flow is a sequence of steps through a graph: one specific path, such as an edge case of a feature. A run is one instance of a flow on a published version. A published version is a copy of a graph, with its flows, that does not change. A proposal is a proposed graph that you compare with a version before you apply it. A change is one code change in four views (idea, concepts, pseudocode and code) with trace links between them. The Guide page of the app (/guide) explains each part.",
+        "The API of Diagram, an app that keeps and edits graphs. It uses the labeled property graph model. Nodes and edges are shared entities. A graph is a named subgraph that holds nodes, their positions, and edges. Each node and edge can have a type and a status from the design vocabulary, a description (what it is) and an intent (why it exists). A graph uses libraries, and each library gives node and relationship types; a node of a second-tier type is within a node of a first-tier type. A group is a named box that holds a set of the nodes of one graph. A flow is a sequence of steps through a graph: one specific path, such as an edge case of a feature. A run is one instance of a flow on a published version. A published version is a copy of a graph, with its flows, that does not change. A proposal is a proposed graph that you compare with a version before you apply it. The Guide page of the app (/guide) explains each part.",
     },
   };
   app.doc31("/openapi.json", doc);

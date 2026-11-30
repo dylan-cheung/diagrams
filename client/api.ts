@@ -1,8 +1,6 @@
 import { hc, type ClientResponse } from "hono/client";
 import type { AppType } from "../api.ts";
 import type {
-  ChangeInput,
-  FeedbackInput,
   DraftState,
   EdgeInput,
   FinishInput,
@@ -38,7 +36,6 @@ const client = hc<AppType>("/");
 const nodes = client.api.nodes;
 const edges = client.api.edges;
 const graphs = client.api.graphs;
-const changes = client.api.changes;
 const libraries = client.api.libraries;
 
 export const api = {
@@ -102,16 +99,4 @@ export const api = {
   createEdgeInGraph: (id: string, input: EdgeInput) => unwrap(graphs[":id"].edges.$post({ param: { id }, json: input })),
   removeEdgeFromGraph: (id: string, edgeId: string) =>
     unwrap(graphs[":id"].edges[":edgeId"].$delete({ param: { id, edgeId } })),
-
-  listChanges: () => unwrap(changes.$get()),
-  getChange: (id: string) => unwrap(changes[":id"].$get({ param: { id } })),
-  createChange: (input: ChangeInput) => unwrap(changes.$post({ json: input })),
-  updateChange: (id: string, input: Partial<ChangeInput>) => unwrap(changes[":id"].$patch({ param: { id }, json: input })),
-  deleteChange: (id: string) => unwrap(changes[":id"].$delete({ param: { id } })),
-  diffChange: (id: string) => unwrap(changes[":id"].diff.$get({ param: { id } })),
-  listFeedback: (id: string) => unwrap(changes[":id"].feedback.$get({ param: { id } })),
-  addFeedback: (id: string, input: FeedbackInput) => unwrap(changes[":id"].feedback.$post({ param: { id }, json: input })),
-  updateFeedback: (id: string, noteId: string, input: Partial<FeedbackInput>) =>
-    unwrap(changes[":id"].feedback[":noteId"].$patch({ param: { id, noteId }, json: input })),
-  deleteFeedback: (id: string, noteId: string) => unwrap(changes[":id"].feedback[":noteId"].$delete({ param: { id, noteId } })),
 };

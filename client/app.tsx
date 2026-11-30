@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Library, Vocabulary } from "../model.ts";
 import { api } from "./api.ts";
-import { ChangeList } from "./change-list.tsx";
-import { ChangePage } from "./change-page.tsx";
 import { GraphList } from "./graph-list.tsx";
 import { GraphPage } from "./graph-page.tsx";
 import { Guide } from "./guide.tsx";
@@ -38,10 +36,6 @@ export const App = () => {
         <LibraryPage key={route.libraryId} libraryId={route.libraryId} />
       ) : route.page === "guide" ? (
         <Guide />
-      ) : route.page === "changes" ? (
-        <ChangeList />
-      ) : route.page === "change" ? (
-        <ChangePage key={route.changeId} changeId={route.changeId} view={route.view} />
       ) : (
         <GraphPage key={route.graphId} route={route} />
       )}

@@ -18,7 +18,6 @@ const SECTIONS = [
   ["runs", "Runs"],
   ["versions", "Versions"],
   ["proposals", "Proposals"],
-  ["changes", "Changes"],
 ] as const;
 
 const Section = ({ id, title, children }: { id: string; title: string; children: ReactNode }) => (
@@ -442,34 +441,6 @@ export const Guide = () => {
             </p>
           </Section>
 
-          <Section id="changes" title="Changes">
-            <p>A change shows one code change in four views, from the general idea to the code. Open it from <b>Changes</b> in the top bar.</p>
-            <ol>
-              <li>
-                <b>Idea</b>: the goal and notes, and the points of the idea.
-              </li>
-              <li>
-                <b>Concepts</b>: a graph of the smaller concepts and how they relate.
-              </li>
-              <li>
-                <b>Pseudocode</b>: blocks of pseudocode, in the layers UI, API, Store and Data.
-              </li>
-              <li>
-                <b>Code</b>: the diff of the git branch of the change.
-              </li>
-            </ol>
-            <p>
-              A link connects an item to an item in the next view that carries it out: a point to a concept, a concept to a block, a block to a hunk of the
-              diff. Select an item and switch views: the items that trace to it stay marked, and the rest are dimmed.
-            </p>
-            <p>
-              To add links, select an item and click <b>Link items in …</b> in the panel. Then click items in that view to link or unlink them.
-            </p>
-            <p>
-              Use <b>Feedback</b> at the bottom of the panel to collect notes while you review a change. A note can be about the selected item. Check a note
-              when it is done, and click <b>Copy list</b> to paste the open notes into a review or a ticket.
-            </p>
-          </Section>
         </article>
       </div>
     </div>

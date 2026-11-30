@@ -1,17 +1,7 @@
 import type { PropertyValue } from "./schemas.ts";
 
 export type {
-  Change,
-  ChangeDiff,
-  ChangeInput,
-  ChangeLink,
   ChangeStatus,
-  DiffHunk,
-  Feedback,
-  FeedbackInput,
-  IdeaItem,
-  PseudoBlock,
-  PseudoLayer,
   ContentEdge,
   ContentNode,
   DraftState,

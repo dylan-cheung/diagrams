@@ -18,8 +18,6 @@ export const createServer = (store: GraphStore, port = PORT) => {
       "/": index,
       "/graphs/*": index,
       "/guide": index,
-      "/changes": index,
-      "/changes/*": index,
       "/libraries": index,
       "/libraries/*": index,
       "/favicon.ico": new Response(null, { status: 204 }),

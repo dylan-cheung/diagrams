@@ -218,13 +218,11 @@ const descendantsOf = (id: string, parents: Map<string, string>) => {
   return found;
 };
 
-// With a focus, the canvas shows the nodes in it and dims the rest, as it does for the path of a flow.
 const toFlowNodes = (
   view: GraphContent,
   selection: Selection,
   marks: Marks | undefined,
   path: FlowPath | undefined,
-  focus: Set<string> | undefined,
   parents: Map<string, string>,
 ): EntityNode[] =>
   fitContainers(view.nodes.map((node) => ({
@@ -239,7 +237,7 @@ const toFlowNodes = (
       labels: node.labels,
       mark: marks?.nodes.get(node.id),
       steps: path == null ? undefined : (path.steps.get(node.id) ?? []),
-      onPath: path != null ? path.steps.has(node.id) : focus?.has(node.id),
+      onPath: path?.steps.has(node.id),
       stepState: path?.current === node.id ? "current" : path?.pending?.has(node.id) === true ? "pending" : undefined,
       container: false,
     },
@@ -327,7 +325,6 @@ const toFlowEdges = (
   onSelect: (selection: Selection) => void,
   savedRoutes: Map<string, Point[]> | undefined,
   path: FlowPath | undefined,
-  focus: Set<string> | undefined,
   parents: Map<string, string>,
 ): FloatingEdge[] => {
   const slots = assignParallelSlots(view.edges);
@@ -351,7 +348,7 @@ const toFlowEdges = (
       labelAt: places.get(edge.id),
       route: routes.get(edge.id),
       focus: hovered == null ? undefined : hovered === edge.id ? "hovered" : "dimmed",
-      onPath: path != null ? path.edges.has(edge.id) : focus == null ? undefined : focus.has(edge.source) && focus.has(edge.target),
+      onPath: path?.edges.has(edge.id),
       pending: path?.pending?.has(edge.id) === true,
       onHover: (on: boolean) => setHovered((current) => (on ? edge.id : current === edge.id ? null : current)),
       onSelect: () => onSelect({ kind: "edge", id: edge.id }),
@@ -382,7 +379,6 @@ export const GraphCanvas = ({
   marks,
   routes,
   path,
-  focus,
   onAddNode,
   paletteFooter,
   readOnly = false,
@@ -400,7 +396,6 @@ export const GraphCanvas = ({
   marks?: Marks;
   routes?: Map<string, Point[]>;
   path?: FlowPath;
-  focus?: Set<string>;
   onAddNode?: (type: string | null, position: Position, into?: string) => void;
   paletteFooter?: ReactNode;
   parents?: Map<string, string>;
@@ -410,8 +405,8 @@ export const GraphCanvas = ({
   onSelectGroup?: (groupId: string) => void;
   children?: ReactNode;
 }) => {
-  const [nodes, setNodes] = useNodesState<EntityNode>(toFlowNodes(view, selection, marks, path, focus, parents));
-  useEffect(() => setNodes(toFlowNodes(view, selection, marks, path, focus, parents)), [view, selection, marks, path, focus, parents, setNodes]);
+  const [nodes, setNodes] = useNodesState<EntityNode>(toFlowNodes(view, selection, marks, path, parents));
+  useEffect(() => setNodes(toFlowNodes(view, selection, marks, path, parents)), [view, selection, marks, path, parents, setNodes]);
   // A drag of a box moves the nodes in it by the same distance. Then each box fits around its nodes again.
   const onNodesChange = useCallback(
     (changes: NodeChange<EntityNode>[]) =>
@@ -439,8 +434,8 @@ export const GraphCanvas = ({
   const grow = useStore((state) => Math.max(1, 1 / state.transform[2]));
   const canAdd = onAddNode != null && !readOnly;
   const edges = useMemo(
-    () => toFlowEdges(view, nodes, vocabulary, selection, marks, hovered, setHovered, onSelect, routes, path, focus, parents),
-    [view, nodes, vocabulary, selection, marks, hovered, onSelect, routes, path, focus, parents],
+    () => toFlowEdges(view, nodes, vocabulary, selection, marks, hovered, setHovered, onSelect, routes, path, parents),
+    [view, nodes, vocabulary, selection, marks, hovered, onSelect, routes, path, parents],
   );
 
   return (

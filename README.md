@@ -15,7 +15,6 @@ The app uses the labeled property graph model of ISO GQL (ISO/IEC 39075). In gra
 | Group | `id`, `graphId`, `name`, `description`, `color` | A named box in one graph that holds a set of its nodes, for example the parts that one file defines. Each node of a graph has a `groupId`, and a node is in at most one group of a graph. The same node can be in a different group in another graph. |
 | Flow | `id`, `graphId`, `name`, `description`, `steps[]` (`nodeId`, `edgeId`) | One specific path through a graph, for example the main path of a feature or an edge case. A graph can have many flows. Each step after the first follows an edge of the graph from the node of the step before. A flow is part of the draft, so a publish saves it in the version. |
 | Run | `id`, `graphId`, `version`, `flowId`, `label`, `status`, `note`, `properties{}`, `events[]` (`step`, `nodeId`, `at`, `note`), `startedAt`, `endedAt` | One instance of a flow on a published version. `status` is `running`, `completed`, `failed` or `cancelled`. The last event is the current step. Runs stay after the graph is deleted. |
-| Change | `id`, `name`, `notes`, `graphId`, `repo`, `base`, `branch`, `ideas[]` (`id`, `text`), `blocks[]` (`id`, `layer`, `text`), `links[]` (`from`, `to`) | One code change in four views: the idea (notes and points), the concepts (a graph), the pseudocode (blocks in the layers `ui`, `api`, `store` and `data`) and the code (the diff of a git branch). A link connects an item to an item in the next view down. |
 | Version | `graphId`, `version`, `hash`, `publishedAt`, `view` | A published copy of a graph that does not change. `view` holds the graph, its nodes with positions, and its edges as they were at publish time. Versions stay after the graph is deleted. |
 
 Property values are strings, numbers, booleans or `null`. Use `properties` for extensible metadata.
@@ -83,24 +82,6 @@ A run is one instance of a flow: one pass through its steps, for example one cal
 3. `POST .../runs/{runId}/finish` with `status` `completed`, `failed` or `cancelled` (and an optional `note`) ends it. A run can end at any step, and it does not change after that.
 4. `GET /api/graphs/{id}/runs` lists the runs, newest first. Add `?flowId=` for the runs of one flow.
 
-### Changes
-
-A change shows one code change in four views, from the general idea to the code. Trace links connect each item to the items in the next view that carry it out.
-
-| View | Items | Kind in a link |
-|---|---|---|
-| Idea | The points (`ideas`). The notes are prose without links. | `idea:<id>` |
-| Concepts | The nodes of the graph of the change (`graphId`) | `node:<node id>` |
-| Pseudocode | The blocks, each in one layer | `pseudo:<id>` |
-| Code | The hunks of `git diff base...branch` in `repo` | `hunk:<hunk id>` |
-
-- `POST /api/changes` adds a change, and `PATCH /api/changes/{id}` changes it. `ideas`, `blocks` and `links` each replace the whole list. Give items your own ids to link them in the same request. When a point or a block is removed, its links are removed too.
-- A link goes `from` an item `to` an item in the next view down: idea to node, node to pseudo, or pseudo to hunk.
-- `GET /api/changes/{id}/diff` runs git in the repository and returns the files and hunks. The id of a hunk is a hash of its file and its changed lines, without line numbers, so it stays the same after a rebase. A link to a node or a hunk that is gone stays, and the editor shows it in red.
-- **Feedback:** `GET /api/changes/{id}/feedback` lists the notes of feedback on a change, and `POST` adds one with `text` and an optional `ref` (the item it is about, as `kind:id`). `PATCH /api/changes/{id}/feedback/{noteId}` changes a note; `done: true` marks it as handled. `DELETE` removes it. Deleting a change deletes its notes.
-- Deleting the graph of a change sets `graphId` to null. Deleting a change does not delete its graph.
-- This is the first version: edits do not move into the other views yet.
-
 ### Proposals
 
 A proposal is a changed copy of a graph that you review before it changes the graph. Claude (or any API client) makes one; you compare it with a published version and then apply or discard it.
@@ -140,7 +121,6 @@ The app opens at http://127.0.0.1:4848.
 ## Use
 
 - **Walkthrough graph** (`/graphs/walkthrough`): a realistic example that uses every node type, relationship type and status. It has two flows: the main path ("Small claim is paid at once") and an edge case ("Large claim needs an adjuster"). Each flow has two example runs on version 1: one completed, and one that is still running or failed. The server makes it and publishes version 1 at start when the database does not have it, so it comes back after a delete. The data is in `walkthrough.ts`.
-- **Changes** (`/changes`, in the top bar): the table of changes. Click **+** to add one with a name, a repository, a base branch and a branch. A change page (`/changes/{id}/{view}`) has a tab for each view: **Idea**, **Concepts**, **Pseudocode** and **Code**. Click an item to select it. When you switch tabs, the items that trace to it stay marked, the rest are dimmed, and each tab shows how many items are linked. The panel lists the links of the selected item in the next view up and down. **Link items in …** opens that view in link mode: a click on an item there links it to the selected item, or removes the link. The concept view shows the graph read-only; **Edit the graph** opens it. The **Feedback** section at the bottom of the panel collects notes while you look at the change: type a note and click **Add note** (or press ⌘Enter). With an item selected, the note is about that item, and the item shows a note count in its view. Click the item under a note to go to it, check a note when it is done, and click **Copy list** to copy the open notes as a markdown list.
 - **Libraries** (`/libraries`, in the top bar): the table of libraries. Click **+** to add one. A library page (`/libraries/{id}`) edits its name, description, node types and relationship types. Set a node type to **Second tier, within…** and pick the first-tier types that can hold it. **Save** saves all changes at once. The page also lists the graphs that use the library.
 - In a graph, with nothing selected, the **Libraries** section of the panel turns libraries on and off. The bar on the left of the canvas has one button for each library that is on, and the node without a type. Click a library to open its node types beside the bar; drag one onto the canvas, or click it. Click the library again, or press Escape, to close it. A second-tier type has a dashed border: drop it onto a node that can hold it, or select such a node and click the button. A node that holds other nodes is a box around them, with its type and name at the top. Drag the box to move it with its nodes. The **Within** list in the inspector moves a node to another holder.
 - **Guide** (`/guide`, in the top bar next to **Graphs** and **API**) explains the parts of a graph: node types, edges, statuses, intent, the kinds of graph you can make, versions and proposals. It shows the current vocabulary in the same look as the canvas.
@@ -169,10 +149,10 @@ Each route in `api.ts` is defined with the Zod schemas in `schemas.ts`. The same
 
 ## MCP server
 
-Diagram serves an MCP server for Claude at http://127.0.0.1:4848/mcp (Streamable HTTP, JSON responses, `mcp.ts`). Its instructions tell Claude what Diagram is, and its tools read and edit graphs, flows, proposals, changes and feedback.
+Diagram serves an MCP server for Claude at http://127.0.0.1:4848/mcp (Streamable HTTP, JSON responses, `mcp.ts`). Its instructions tell Claude what Diagram is, and its tools read and edit graphs, libraries, flows and proposals.
 
-- Each tool is one API route, listed in `ROUTES` in `mcp.ts`. The tool calls the route in the same process, so the route validates the input and gives the errors. The input schema of each tool comes from the OpenAPI spec of its route, and the `id` in a path gets the name of what it is (`graphId`, `changeId`, `nodeId` or `edgeId`).
-- Routes that delete a graph or a change, or that apply or discard a proposal, are not tools. The user does those in the app.
+- Each tool is one API route, listed in `ROUTES` in `mcp.ts`. The tool calls the route in the same process, so the route validates the input and gives the errors. The input schema of each tool comes from the OpenAPI spec of its route, and the `id` in a path gets the name of what it is (`graphId`, `nodeId`, `edgeId` or `libraryId`).
+- Routes that delete a graph or a library, or that apply or discard a proposal, are not tools. The user does those in the app.
 - The server refuses a request with an `Origin` that is not `localhost` or `127.0.0.1`, and a request that is not JSON, so a web page cannot call the tools.
 - Add it to Claude Code for every project with `claude mcp add --scope user --transport http Diagram http://127.0.0.1:4848/mcp`. The tools are then `mcp__Diagram__<tool>`. Diagram must run for the tools to work.
 

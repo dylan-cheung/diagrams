@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { Term } from "../model.ts";
 import { WALKTHROUGH_ID } from "../walkthrough.ts";
-import { AppNav } from "./app-nav.tsx";
+import { PageHeader } from "./page-header.tsx";
 import { Link } from "./router.tsx";
 import { useVocabulary } from "./vocabulary.ts";
 
@@ -101,10 +101,7 @@ export const Guide = () => {
 
   return (
     <div className="app">
-      <header className="toolbar">
-        <h1>Diagram</h1>
-        <AppNav current="guide" />
-      </header>
+      <PageHeader current="guide" />
       <div className="guide">
         <nav className="guide-nav" aria-label="Guide sections">
           {SECTIONS.map(([id, title]) => (

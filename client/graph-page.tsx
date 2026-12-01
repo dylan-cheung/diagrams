@@ -9,6 +9,7 @@ import { FlowPanel, FlowsSection, pathOf, RunPanel, type FlowActions, type RunAc
 import { GroupInspector, GroupsSection, type GroupActions } from "./group-panel.tsx";
 import { GraphFooter, GraphTitle, Inspector, type InspectorActions } from "./inspector.tsx";
 import { LibrariesSection } from "./library-section.tsx";
+import { PageHeader } from "./page-header.tsx";
 import { MenuButton } from "./menu.tsx";
 import { ProposalReview } from "./review.tsx";
 import { go, Link, type Route } from "./router.tsx";
@@ -469,15 +470,6 @@ export const GraphPage = ({ route }: { route: GraphRoute }) => {
             ? `Draft saved · changes since version ${published}`
             : `Draft saved · same as version ${published}`;
 
-  const toolbarStart = (
-    <>
-      <Link className="back" to={{ page: "list" }} aria-label="Back to graphs" title="Back to graphs">
-        ←
-      </Link>
-      <h1>{draft?.graph.name ?? ""}</h1>
-    </>
-  );
-
   const sections = (
     <GraphSections graphId={graphId} shown={shown} published={published} versions={versions} proposals={proposals} onShow={setPicked} />
   );
@@ -491,11 +483,7 @@ export const GraphPage = ({ route }: { route: GraphRoute }) => {
   if (missing)
     return (
       <div className="app">
-        <header className="toolbar">
-          <Link className="back" to={{ page: "list" }} aria-label="Back to graphs" title="Back to graphs">
-            ←
-          </Link>
-        </header>
+        <PageHeader current="list" />
         <p className="empty">{errors.join(" ")}</p>
       </div>
     );
@@ -503,7 +491,7 @@ export const GraphPage = ({ route }: { route: GraphRoute }) => {
   if (route.page === "proposal")
     return (
       <div className="app">
-        <header className="toolbar">{toolbarStart}</header>
+        <PageHeader current="list" />
         {banner}
         {draft != null && (
           <ProposalReview
@@ -512,7 +500,6 @@ export const GraphPage = ({ route }: { route: GraphRoute }) => {
             proposalId={route.proposalId}
             versions={versions}
             draft={draft}
-            onClose={() => go({ page: "graph", graphId })}
             onApplied={(message) => {
               setHistory(EMPTY_HISTORY);
               go({ page: "graph", graphId });

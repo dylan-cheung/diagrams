@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import type { GraphSummary } from "../model.ts";
 import { ApiError, api } from "./api.ts";
 import { WALKTHROUGH_ID } from "../walkthrough.ts";
-import { AppNav } from "./app-nav.tsx";
+import { PageHeader } from "./page-header.tsx";
 import { MenuButton } from "./menu.tsx";
 import { go, Link } from "./router.tsx";
 import { useLibraries } from "./vocabulary.ts";
@@ -156,15 +156,12 @@ export const GraphList = () => {
 
   return (
     <div className="app">
-      <header className="toolbar">
-        <h1>Diagram</h1>
-        <AppNav current="list" />
-        <span className="spacer" />
+      <PageHeader current="list">
         <input className="search" type="search" placeholder="Search by name, ID or purpose" value={query} onChange={(e) => setQuery(e.target.value)} autoFocus />
         <button type="button" className="primary add" aria-label="New graph" title="New graph" onClick={() => setCreating(true)}>
           +
         </button>
-      </header>
+      </PageHeader>
       {errors.length > 0 && (
         <div className="banner errors">
           {errors.map((error) => (

@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import type { GraphSummary, Library, NodeTypeTerm, Term } from "../model.ts";
 import { ApiError, api } from "./api.ts";
-import { AppNav } from "./app-nav.tsx";
 import { NO_FILL } from "./fields.tsx";
+import { PageHeader, PageTitle } from "./page-header.tsx";
 import { go, Link } from "./router.tsx";
 import { useLibraries } from "./vocabulary.ts";
 
@@ -73,22 +73,19 @@ export const LibraryList = () => {
 
   return (
     <div className="app">
-      <header className="toolbar">
-        <h1>Diagram</h1>
-        <AppNav current="libraries" />
-        <span className="spacer" />
+      <PageHeader current="libraries">
         <button type="button" className="primary add" aria-label="New library" title="New library" onClick={() => setCreating(true)}>
           +
         </button>
-      </header>
+      </PageHeader>
       <div className="table-wrap">
         <table className="graph-table">
           <thead>
             <tr>
-              <th>Library</th>
-              <th className="numeric">Node types</th>
-              <th className="numeric">Relationship types</th>
-              <th className="numeric">Graphs</th>
+              <th className="static">Library</th>
+              <th className="static numeric">Node types</th>
+              <th className="static numeric">Relationship types</th>
+              <th className="static numeric">Graphs</th>
             </tr>
           </thead>
           <tbody>
@@ -250,13 +247,8 @@ export const LibraryPage = ({ libraryId }: { libraryId: string }) => {
 
   return (
     <div className="app">
-      <header className="toolbar">
-        <Link className="back" to={{ page: "libraries" }} aria-label="Back to libraries" title="Back to libraries">
-          ←
-        </Link>
-        <h1>{library?.name ?? ""}</h1>
-        <AppNav current="libraries" />
-        <span className="spacer" />
+      <PageHeader current="libraries" />
+      <PageTitle up={{ page: "libraries" }} upName="Libraries" title={library?.name ?? libraryId}>
         {library != null && !library.builtIn && (
           <>
             {notice != null && <span className="meta">{notice}</span>}
@@ -270,7 +262,7 @@ export const LibraryPage = ({ libraryId }: { libraryId: string }) => {
             </button>
           </>
         )}
-      </header>
+      </PageTitle>
       {errors.length > 0 && (
         <div className="banner errors">
           {errors.map((error) => (

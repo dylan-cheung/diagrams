@@ -18,6 +18,7 @@ import type {
 } from "../model.ts";
 import { ApiError, api } from "./api.ts";
 import { edgeText, GraphCanvas, type Marks, type Selection } from "./canvas.tsx";
+import { PageTitle } from "./page-header.tsx";
 import { useVocabulary } from "./vocabulary.ts";
 
 type Against = number | "latest" | "draft";
@@ -184,14 +185,12 @@ export const ProposalReview = ({
   proposalId,
   versions,
   draft,
-  onClose,
   onApplied,
 }: {
   graphId: string;
   proposalId: string;
   versions: GraphVersionSummary[];
   draft: GraphView;
-  onClose: () => void;
   onApplied: (notice: string) => void;
 }) => {
   const [proposal, setProposal] = useState<Proposal | null>(null);
@@ -282,13 +281,7 @@ export const ProposalReview = ({
   return (
     <div className="review">
       <main className="canvas-pane">
-        <div className="toolbar">
-          <div className="toolbar-actions">
-            <button type="button" onClick={onClose}>
-              ← Back to graph
-            </button>
-            {proposal != null && <strong className="review-title">{proposal.title}</strong>}
-          </div>
+        <PageTitle up={{ page: "graph", graphId }} upName={draft.graph.name} title={proposal?.title ?? "Proposal"}>
           <label className="against">
             <span>Compare with</span>
             <select
@@ -304,7 +297,7 @@ export const ProposalReview = ({
               <option value="draft">Draft (editable graph)</option>
             </select>
           </label>
-        </div>
+        </PageTitle>
         {errors.length > 0 && (
           <ul className="errors">
             {errors.map((error) => (

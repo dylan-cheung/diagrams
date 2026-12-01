@@ -1189,15 +1189,6 @@ button.link.danger {
   flex: 1;
 }
 
-.toolbar-actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.canvas-pane > .toolbar {
-  justify-content: space-between;
-}
 
 .tabs {
   display: inline-flex;
@@ -1232,12 +1223,6 @@ button.link.danger {
   width: auto;
 }
 
-.review-title {
-  font-size: 14px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 
 .review-same {
   position: absolute;
@@ -1497,7 +1482,8 @@ button.link.danger {
   padding-top: 8px;
 }
 
-.guide-section h2 {
+.guide-section h2,
+.library-block h2 {
   font-size: 18px;
   border-bottom: 1px solid var(--line);
   padding-bottom: 4px;
@@ -1879,12 +1865,6 @@ button.link.broken {
   display: grid;
   gap: 10px;
   padding: 16px 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.library-block h2 {
-  margin: 0;
-  font-size: 15px;
 }
 
 .library-block p {
@@ -1966,4 +1946,52 @@ button.link.broken {
   border: 0;
   margin: 0;
   padding: 0;
+}
+
+/* The title of a page inside one place of the app, under the bar at the top: the way back up, the name, and the
+   actions of the item. The page of a library and the page of a proposal use it. */
+.page-title {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+
+.page-title-up {
+  color: var(--muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.page-title-up:hover {
+  color: var(--ink);
+}
+
+.page-title-sep {
+  color: var(--line);
+}
+
+.page-title-name {
+  font-size: 15px;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--ink);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A column name that does not sort has the look of one that does. */
+.graph-table th.static {
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  white-space: nowrap;
 }
